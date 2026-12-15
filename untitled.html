@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zufalls-Chaos-Labor 🧪</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+      transition: background-color 0.4s ease, filter 0.3s ease, transform 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .bento-card {
+      background: rgba(24, 24, 27, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .bento-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(168, 85, 247, 0.5);
+      box-shadow: 0 12px 30px -10px rgba(168, 85, 247, 0.25);
+    }
+
+    /* Chaos Effects */
+    .chaos-invert {
+      filter: invert(0.92) hue-rotate(180deg);
+    }
+
+    .chaos-tilt {
+      transform: rotate(-1.5deg) scale(0.98);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-6px, 4px) rotate(-1deg); }
+      40% { transform: translate(6px, -4px) rotate(1deg); }
+      60% { transform: translate(-4px, -6px) rotate(-0.5deg); }
+      80% { transform: translate(4px, 6px) rotate(0.5deg); }
+    }
+
+    .shake-active {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 15px rgba(236, 72, 153, 0.5); }
+      50% { box-shadow: 0 0 30px rgba(168, 85, 247, 0.8); }
+    }
+
+    .chaos-btn {
+      animation: pulseGlow 2.5s infinite;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 selection:bg-purple-500 selection:text-white">
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Header -->
+  <header class="max-w-6xl mx-auto mb-8 flex flex-col md:flex-row items-center justify-between gap-4 border-b border-zinc-800 pb-6">
+    <div>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-semibold mb-2">
+        <span>EXPERIMENTELLES TOOLKIT</span>
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      </div>
+      <h1 class="text-3xl md:text-5xl font-bold tracking-tight bg-gradient-to-r from-purple-400 via-pink-400 to-amber-300 bg-clip-text text-transparent">
+        Zufalls-Chaos-Labor 🧪
+      </h1>
+      <p class="text-zinc-400 text-sm md:text-base mt-1">
+        7 völlig unzusammenhängende Mikro-Tools, Physik-Spielereien & Web-Audio-Experimente.
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button onclick="resetAllEffects()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-sm font-semibold transition cursor-pointer">
+        Reset
+      </button>
+      <button onclick="triggerChaosMode()" class="chaos-btn px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold text-sm md:text-base shadow-lg transition active:scale-95 cursor-pointer flex items-center gap-2">
+        <span>⚡ CHAOS-MODUS</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Bento Grid -->
+  <main class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+    <!-- 1. Ausreden-Generator -->
+    <section class="bento-card rounded-2xl p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-2xl">🤥</span>
+          <span class="text-xs mono uppercase tracking-wider text-zinc-500">Social Survival</span>
+        </div>
+        <h2 class="text-xl font-bold mb-2">Ausreden-Generator</h2>
+        <p class="text-zinc-400 text-sm mb-4">Für spontane Absagen, vergessene Abgaben oder verspätete Anrufe.</p>
+        <div id="excuse-box" class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 min-h-[96px] flex items-center justify-center text-center text-sm md:text-base text-purple-200 font-medium">
+          „Mein Saugroboter hat eine Geiselnahme mit den Hausschuhen gestartet.“
+        </div>
+      </div>
+      <div class="mt-4 flex gap-2">
+        <button onclick="generateExcuse()" class="flex-1 py-2.5 px-4 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-purple-200 font-semibold text-sm transition cursor-pointer">
+          Neue Ausrede
+        </button>
+        <button onclick="copyExcuse()" id="copy-excuse-btn" class="py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-sm transition cursor-pointer" title="Kopieren">
+          📋
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Entscheidungs-Orakel -->
+    <section class="bento-card rounded-2xl p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-2xl">🔮</span>
+          <span class="text-xs mono uppercase tracking-wider text-zinc-500">Schicksal</span>
+        </div>
+        <h2 class="text-xl font-bold mb-2">Entscheidungs-Orakel</h2>
+        <p class="text-zinc-400 text-sm mb-4">Stelle innerlich eine Ja/Nein-Frage und lass den Algorithmus richten.</p>
+        <div class="flex flex-col items-center justify-center py-4">
+          <div id="oracle-orb" onclick="askOracle()" class="w-24 h-24 rounded-full bg-gradient-to-tr from-indigo-900 via-purple-700 to-pink-500 flex items-center justify-center shadow-inner cursor-pointer transition-transform hover:scale-105 active:scale-95 border-2 border-white/20">
+            <span id="oracle-text" class="text-center text-xs font-bold px-2 leading-tight text-white">Klick mich</span>
+          </div>
+        </div>
+      </div>
+      <button onclick="askOracle()" class="mt-2 w-full py-2.5 px-4 rounded-xl bg-pink-600/20 hover:bg-pink-600/30 border border-pink-500/40 text-pink-200 font-semibold text-sm transition cursor-pointer">
+        Orakel befragen
+      </button>
+    </section>
+
+    <!-- 3. 8-Bit Synth-Generator -->
+    <section class="bento-card rounded-2xl p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-2xl">🎹</span>
+          <span class="text-xs mono uppercase tracking-wider text-zinc-500">Web Audio API</span>
+        </div>
+        <h2 class="text-xl font-bold mb-2">Zufalls-Synth & Retro-SFX</h2>
+        <p class="text-zinc-400 text-sm mb-4">Synthetisiert echte Töne und 8-Bit-Soundeffekte direkt im Browser.</p>
+        <div id="synth-visualizer" class="h-20 bg-zinc-950/80 border border-zinc-800 rounded-xl p-3 flex items-end justify-between gap-1.5">
+          <!-- Bars generated via JS -->
+        </div>
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-2">
+        <button onclick="playRandomMelody()" class="py-2.5 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 font-semibold text-sm transition cursor-pointer">
+          🎵 Melodie
+        </button>
+        <button onclick="playRetroLaser()" class="py-2.5 px-3 rounded-xl bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-amber-200 font-semibold text-sm transition cursor-pointer">
+          👾 Laser-SFX
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. Farbpaletten-Alchemist -->
+    <section class="bento-card rounded-2xl p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-2xl">🎨</span>
+          <span class="text-xs mono uppercase tracking-wider text-zinc-500">Design</span>
+        </div>
+        <h2 class="text-xl font-bold mb-2">Paletten-Alchemist</h2>
+        <p class="text-zinc-400 text-sm mb-4">Klicke auf eine Farbe, um den Hex-Code sofort zu kopieren.</p>
+        <div id="palette-container" class="grid grid-cols-4 gap-2 h-24">
+          <!-- Swatches generated via JS -->
+        </div>
+      </div>
+      <button onclick="generatePalette()" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-200 font-semibold text-sm transition cursor-pointer">
+        Neue Palette mischen
+      </button>
+    </section>
+
+    <!-- 5. Konfetti-Kanone & Gravity-Clicker -->
+    <section class="bento-card rounded-2xl p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-2xl">🎉</span>
+          <span class="text-xs mono uppercase tracking-wider text-zinc-500">Dopamin</span>
+        </div>
+        <h2 class="text-xl font-bold mb-2">Konfetti & Dopamin-Zähler</h2>
+        <p class="text-zinc-400 text-sm mb-4">Kein tieferer Sinn – einfach klicken, feiern und den Zähler hochtreiben.</p>
+        <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 text-center">
+          <div id="dopamine-counter" class="text-4xl font-bold mono text-amber-400">0</div>
+          <div id="dopamine-rank" class="text-xs text-zinc-400 mt-1">Rang: Anfänger-Klicker</div>
+        </div>
+      </div>
+      <button onclick="fireConfettiAndCount(event)" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-semibold text-sm transition active:scale-95 cursor-pointer">
+        🎊 Konfetti zünden!
+      </button>
+    </section>
+
+    <!-- 6. Kurioses Fakten-Lexikon -->
+    <section class="bento-card rounded-2xl p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-2xl">🧠</span>
+          <span class="text-xs mono uppercase tracking-wider text-zinc-500">Wissen</span>
+        </div>
+        <h2 class="text-xl font-bold mb-2">Nutzloses Spezialwissen</h2>
+        <p class="text-zinc-400 text-sm mb-4">Perfekt für peinliche Stille im Aufzug oder beim ersten Date.</p>
+        <div id="fact-box" class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 min-h-[96px] flex items-center text-sm text-zinc-200 leading-relaxed">
+          Wombats sind die einzigen bekannten Tiere der Welt, die würfelförmigen Kot produzieren – damit er nicht wegrollt.
+        </div>
+      </div>
+      <button onclick="nextFact()" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-200 font-semibold text-sm transition cursor-pointer">
+        Nächster Fakt
+      </button>
+    </section>
+
+    <!-- 7. Passwort- & Identitäts-Würfel (Breite Karte unten) -->
+    <section class="bento-card rounded-2xl p-6 md:col-span-2 lg:col-span-3 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="max-w-xl">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-xl">🕵️</span>
+          <h2 class="text-xl font-bold">Undercover-Identität & Passwort-Würfel</h2>
+        </div>
+        <p class="text-zinc-400 text-sm">
+          Generiert auf Knopfdruck eine neue Tarnidentität inklusive kryptischem Passwort und Geheimagenten-Codename.
+        </p>
+      </div>
+      <div class="flex-1 w-full grid grid-cols-1 sm:grid-cols-3 gap-3 bg-zinc-950/80 border border-zinc-800 p-4 rounded-xl">
+        <div>
+          <span class="text-[11px] uppercase mono text-zinc-500 block">Deckname</span>
+          <span id="id-name" class="font-bold text-emerald-400 text-sm">Agent Silberfuchs</span>
+        </div>
+        <div>
+          <span class="text-[11px] uppercase mono text-zinc-500 block">Einsatzort</span>
+          <span id="id-city" class="font-bold text-zinc-200 text-sm">Reykjavík, Island</span>
+        </div>
+        <div>
+          <span class="text-[11px] uppercase mono text-zinc-500 block">Geheimschlüssel</span>
+          <span id="id-pass" class="font-bold mono text-pink-400 text-sm">Kaktus#94!Nebel</span>
+        </div>
+      </div>
+      <button onclick="generateIdentity()" class="w-full md:w-auto whitespace-nowrap py-3 px-5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-white font-semibold text-sm transition cursor-pointer">
+        🎲 Neue Tarnung
+      </button>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-zinc-900 border border-purple-500/50 text-white px-4 py-3 rounded-xl shadow-2xl text-sm font-medium transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+    Kopiert!
+  </div>
+
+  <script>
+    // --- Toast Helper ---
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2200);
+    }
+
+    // --- 1. Ausreden-Generator ---
+    const excuses = [
+      "Mein Saugroboter hat eine Geiselnahme mit den Hausschuhen gestartet.",
+      "Ich musste spontan dem Nachbarskater erklären, wie Steuererklärungen funktionieren.",
+      "Mein WLAN hatte heute Morgen eine existenzielle Sinnkrise.",
+      "Ich stand im Stau hinter einer Entenfamilie mit Vorfahrtsrecht.",
+      "Mein Kaktus sah traurig aus, ich musste ihm erst etwas vorlesen.",
+      "Mein Wecker hat auf Sommerzeit von 1998 umgestellt.",
+      "Ich habe versehentlich mein Mittagessen auf Spanisch gekocht und musste erst übersetzen.",
+      "Eine Taube hat mich angestarrt, als wüsste sie mein PIN-Code-Geheimnis."
+    ];
+
+    function generateExcuse() {
+      const box = document.getElementById('excuse-box');
+      let next;
+      do {
+        next = `„${excuses[Math.floor(Math.random() * excuses.length)]}“`;
+      } while (next === box.textContent.trim());
+      box.textContent = next;
+    }
+
+    function copyExcuse() {
+      const text = document.getElementById('excuse-box').textContent.trim();
+      navigator.clipboard.writeText(text);
+      showToast('Ausrede in Zwischenablage kopiert! 📋');
+    }
+
+    // --- 2. Entscheidungs-Orakel ---
+    const oracleAnswers = [
+      "Auf jeden Fall!",
+      "Lieber nicht...",
+      "Frag nach dem Kaffee nochmal.",
+      "100% Ja!",
+      "Die Sterne sagen: Nö.",
+      "Mach es einfach!",
+      "Zu riskant heute.",
+      "Unbedingt!"
+    ];
+
+    function askOracle() {
+      const orb = document.getElementById('oracle-orb');
+      const text = document.getElementById('oracle-text');
+      orb.style.transform = 'scale(0.85) rotate(180deg)';
+      text.textContent = '...';
+      setTimeout(() => {
+        const ans = oracleAnswers[Math.floor(Math.random() * oracleAnswers.length)];
+        text.textContent = ans;
+        orb.style.transform = 'scale(1.05) rotate(0deg)';
+      }, 280);
+    }
+
+    // --- 3. Web Audio API Synth ---
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    // Setup Visualizer Bars
+    const visualizer = document.getElementById('synth-visualizer');
+    const barCount = 12;
+    for (let i = 0; i < barCount; i++) {
+      const bar = document.createElement('div');
+      bar.className = 'flex-1 bg-emerald-400/70 rounded-t transition-all duration-150';
+      bar.style.height = `${15 + Math.random() * 25}%`;
+      visualizer.appendChild(bar);
+    }
+
+    function animateBars() {
+      const bars = visualizer.children;
+      for (let bar of bars) {
+        bar.style.height = `${15 + Math.random() * 85}%`;
+      }
+    }
+
+    function playRandomMelody() {
+      const ctx = getAudioCtx();
+      const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25]; // C Major Pentatonic
+      const notes = 5;
+      for (let i = 0; i < notes; i++) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = ['sine', 'triangle'][Math.floor(Math.random() * 2)];
+        const freq = scale[Math.floor(Math.random() * scale.length)];
+        const startTime = ctx.currentTime + i * 0.14;
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        gain.gain.setValueAtTime(0.15, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.25);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + 0.26);
+        setTimeout(animateBars, i * 140);
+      }
+    }
+
+    function playRetroLaser() {
+      const ctx = getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      const startFreq = 600 + Math.random() * 600;
+      osc.frequency.setValueAtTime(startFreq, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(75, ctx.currentTime + 0.28);
+
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.29);
+      animateBars();
+    }
+
+    // --- 4. Farbpaletten-Alchemist ---
+    function randomHex() {
+      return '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0').toUpperCase();
+    }
+
+    function generatePalette() {
+      const container = document.getElementById('palette-container');
+      container.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const hex = randomHex();
+        const swatch = document.createElement('button');
+        swatch.className = 'rounded-xl flex flex-col items-center justify-end p-2 cursor-pointer transition-transform hover:scale-105 border border-white/10 shadow-md';
+        swatch.style.backgroundColor = hex;
+        swatch.innerHTML = `<span class="text-[10px] mono font-bold bg-black/60 text-white px-1.5 py-0.5 rounded">${hex}</span>`;
+        swatch.onclick = () => {
+          navigator.clipboard.writeText(hex);
+          showToast(`Farbe ${hex} kopiert! 🎨`);
+        };
+        container.appendChild(swatch);
+      }
+    }
+    generatePalette();
+
+    // --- 5. Konfetti-Kanone & Zähler ---
+    let count = 0;
+    const ranks = [
+      { min: 0, title: 'Anfänger-Klicker' },
+      { min: 5, title: 'Party-Praktikant' },
+      { min: 15, title: 'Konfetti-Baron' },
+      { min: 30, title: 'Dopamin-Großmeister' },
+      { min: 50, title: 'Unaufhaltsame Klick-Legende' }
+    ];
+
+    const canvas = document.getElementById('confetti-canvas');
+    const cCtx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function spawnConfetti(x, y) {
+      const colors = ['#a855f7', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#f43f5e'];
+      for (let i = 0; i < 45; i++) {
+        particles.push({
+          x: x || canvas.width / 2,
+          y: y || canvas.height / 2,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.8) * 14,
+          size: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          life: 100
+        });
+      }
+    }
+
+    function updateConfetti() {
+      cCtx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.life > 0);
+      for (let p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35; // Gravity
+        p.rot += p.vRot;
+        p.life--;
+
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.globalAlpha = Math.min(1, p.life / 30);
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        cCtx.restore();
+      }
+      requestAnimationFrame(updateConfetti);
+    }
+    updateConfetti();
+
+    function fireConfettiAndCount(e) {
+      count++;
+      document.getElementById('dopamine-counter').textContent = count;
+      const currentRank = [...ranks].reverse().find(r => count >= r.min);
+      document.getElementById('dopamine-rank').textContent = `Rang: ${currentRank.title}`;
+      const x = e ? e.clientX : window.innerWidth / 2;
+      const y = e ? e.clientY : window.innerHeight / 2;
+      spawnConfetti(x, y);
+    }
+
+    // --- 6. Kurioses Fakten-Lexikon ---
+    const facts = [
+      "Wombats sind die einzigen bekannten Tiere der Welt, die würfelförmigen Kot produzieren – damit er nicht wegrollt.",
+      "Ein Oktopus hat drei Herzen, neun Gehirne und blaues Blut.",
+      "Honig verdirbt praktisch nie: Archäologen fanden in ägyptischen Gräbern über 3.000 Jahre alten, noch essbaren Honig.",
+      "Auf dem Planeten Venus dauert ein einziger Tag länger als ein ganzes Venus-Jahr.",
+      "Seeotter halten beim Schlafen Händchen, damit sie in der Strömung nicht voneinander wegtreiben.",
+      "Der Eiffelturm kann im Sommer durch Wärmeausdehnung des Eisens um bis zu 15 Zentimeter wachsen."
+    ];
+    let factIdx = 0;
+
+    function nextFact() {
+      factIdx = (factIdx + 1) % facts.length;
+      document.getElementById('fact-box').textContent = facts[factIdx];
+    }
+
+    // --- 7. Tarnidentität & Passwort ---
+    const adj = ['Schatten', 'Silber', 'Nebel', 'Quanten', 'Phantom', 'Kosmos', 'Blitz'];
+    const noun = ['Fuchs', 'Falke', 'Viper', 'Kaktus', 'Luchs', 'Panda', 'Krake'];
+    const cities = ['Reykjavík, Island', 'Kyoto, Japan', 'Zürich, Schweiz', 'Valparaíso, Chile', 'Oslo, Norwegen', 'Montreal, Kanada'];
+
+    function generateIdentity() {
+      const name = `Agent ${adj[Math.floor(Math.random() * adj.length)]}${noun[Math.floor(Math.random() * noun.length)].toLowerCase()}`;
+      const city = cities[Math.floor(Math.random() * cities.length)];
+      const word1 = noun[Math.floor(Math.random() * noun.length)];
+      const word2 = adj[Math.floor(Math.random() * adj.length)];
+      const num = Math.floor(10 + Math.random() * 89);
+      const sym = ['!', '#', '$', '%', '&'][Math.floor(Math.random() * 5)];
+      const pass = `${word1}${sym}${num}${word2}`;
+
+      document.getElementById('id-name').textContent = name;
+      document.getElementById('id-city').textContent = city;
+      document.getElementById('id-pass').textContent = pass;
+    }
+
+    // --- CHAOS MODUS ---
+    function triggerChaosMode() {
+      generateExcuse();
+      askOracle();
+      generatePalette();
+      nextFact();
+      generateIdentity();
+      playRetroLaser();
+      spawnConfetti(window.innerWidth / 2, window.innerHeight / 3);
+
+      document.body.classList.remove('shake-active');
+      void document.body.offsetWidth; // Reflow for animation restart
+      document.body.classList.add('shake-active');
+
+      // Zufälligen visuellen Twist anwenden
+      const twist = Math.floor(Math.random() * 3);
+      document.body.classList.remove('chaos-invert', 'chaos-tilt');
+      if (twist === 0) {
+        document.body.classList.add('chaos-invert');
+        showToast('⚡ CHAOS: Farben invertiert!');
+      } else if (twist === 1) {
+        document.body.classList.add('chaos-tilt');
+        showToast('⚡ CHAOS: Schwerkraft gekippt!');
+      } else {
+        showToast('⚡ CHAOS: Alle Generatoren neu gewürfelt!');
+      }
+    }
+
+    function resetAllEffects() {
+      document.body.classList.remove('chaos-invert', 'chaos-tilt', 'shake-active');
+      showToast('Labor wieder stabilisiert ✅');
+    }
+  </script>
+</body>
+</html>
