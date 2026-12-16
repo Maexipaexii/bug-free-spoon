@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090a10">
+<meta name="description" content="Your personal streak tracker. Every day counts.">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>STREAK — Keep Going</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root{--bg:#090a10;--card:#141622;--text:#f5f5fa;--muted:#85889c;--orange:#ff754c;--purple:#a78bfa;--green:#6ee7b7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#29203d,transparent 55%),var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+.container{width:min(950px,92%);margin:auto;padding:35px 0 70px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:48px}
+.logo{font-size:19px;font-weight:900;letter-spacing:3px}.logo span{color:var(--orange)}
+.status{color:var(--green);font-size:10px;letter-spacing:1px}
+.hero{text-align:center}.eyebrow{color:var(--muted);font-size:11px;letter-spacing:4px;font-weight:700}
+h1{font-size:clamp(43px,9vw,76px);margin:17px 0 5px;letter-spacing:-5px;font-weight:900}.subtitle{color:var(--muted);font-size:14px}
+.main-card{background:linear-gradient(145deg,#1d1c2b,#11121a);border:1px solid #303044;border-radius:27px;padding:35px 20px;margin:35px 0 22px;text-align:center;box-shadow:0 25px 80px #0005}
+.flame{font-size:75px;display:inline-block;filter:drop-shadow(0 0 22px #ff784c99);animation:flicker 1.7s infinite alternate}
+@keyframes flicker{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.09) rotate(4deg)}}
+.big-number{font-size:clamp(75px,15vw,120px);line-height:1;font-weight:900;letter-spacing:-7px;background:linear-gradient(130deg,#fff,#ff956b);-webkit-background-clip:text;color:transparent}
+.day-label{color:var(--muted);letter-spacing:4px;font-size:12px;margin-top:12px}.start-info{color:var(--muted);font-size:12px;margin-top:22px}
+.section-title{font-size:13px;font-weight:800;letter-spacing:2px;margin:42px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.view{background:var(--card);border:1px solid #292b3c;border-radius:21px;padding:24px;min-height:210px;overflow:hidden}
+.view h3{font-size:11px;letter-spacing:1px;color:var(--muted);margin:0 0 24px}
+.week-percent{font-size:42px;font-weight:900;color:var(--green)}
+.bar{height:12px;background:#292b3a;border-radius:20px;margin:20px 0 12px;overflow:hidden}
+.bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#6ee7b7,#38bdf8);border-radius:20px;transition:width 1s}
+.small-muted{font-size:11px;color:var(--muted);line-height:1.6}
+.medal-summary{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.medal-count{font-size:30px;font-weight:900;color:#ffd27b}
+.medal-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.medal{text-align:center;background:#202231;border:1px solid #303347;border-radius:13px;padding:12px 3px;transition:.3s}
+.medal.unlocked{background:linear-gradient(145deg,#3b3024,#24212b);border-color:#a7834b;box-shadow:0 0 16px #ffca6520}
+.medal-icon{font-size:25px;filter:grayscale(1);opacity:.3}
+.medal.unlocked .medal-icon{filter:none;opacity:1;animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.5)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+.medal-days{font-size:10px;font-weight:800;margin-top:6px}.medal-name{font-size:8px;color:var(--muted);margin-top:4px}
+.next-medal{margin-top:22px;padding:15px;background:#202231;border-radius:14px}
+.next-medal-top{display:flex;justify-content:space-between;gap:8px;font-size:11px;margin-bottom:12px}
+.next-bar{height:9px;background:#363849;border-radius:20px;overflow:hidden}
+.next-fill{height:100%;width:0%;background:linear-gradient(90deg,#f6bd63,#ff754c);transition:width .8s;border-radius:20px}
+.digital{font-size:clamp(27px,6vw,42px);font-weight:900;color:var(--green);text-align:center;margin:30px 0 10px;font-variant-numeric:tabular-nums;letter-spacing:-2px;overflow-wrap:anywhere}
+.digital-label{display:flex;justify-content:center;gap:18px;font-size:9px;color:var(--muted)}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.cal-day{aspect-ratio:1;border-radius:8px;background:#292a38;display:grid;place-items:center;font-size:10px;color:var(--muted)}
+.cal-day.done{background:#ff754c;color:white;box-shadow:0 0 12px #ff754c55}
+.settings{background:var(--card);border:1px solid #292a3a;border-radius:20px;padding:24px;margin-top:35px}
+.settings h3{font-size:13px;letter-spacing:2px;margin-top:0}
+input{width:100%;padding:14px;border-radius:12px;background:#202230;color:white;border:1px solid #393b4e;font:inherit;margin:12px 0;color-scheme:dark}
+button{background:linear-gradient(100deg,#ff754c,#ffad68);border:none;padding:13px 22px;border-radius:12px;font-weight:800;color:#151018;cursor:pointer}
+button:hover{transform:scale(1.03)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px}
+.stat{background:#202230;padding:17px;border-radius:14px}.stat strong{display:block;font-size:25px;margin-bottom:5px}
+footer{text-align:center;margin-top:45px;color:#55586b;font-size:10px;letter-spacing:2px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.medal-grid{grid-template-columns:repeat(5,1fr)}.container{padding-top:25px}.view[style*="grid-column"]{grid-column:auto!important}}
+</style>
+</head>
+<body>
+<div class="container">
+<header><div class="logo">STREAK<span>.</span></div><div class="status">● TRACKING ACTIVE</div></header>
+<section class="hero"><div class="eyebrow">EVERY DAY COUNTS</div><h1>Keep going.</h1><div class="subtitle">Time passes. Your streak grows.</div></section>
+<section class="main-card"><div class="flame">🔥</div><div class="big-number" id="days">0</div><div class="day-label">DAYS IN A ROW</div><div class="start-info" id="startInfo">Set your starting point below.</div></section>
+<div class="section-title">YOUR STREAK — 5 PERSPECTIVES</div>
+<div class="grid">
+<div class="view"><h3>01 / WEEKLY PROGRESS</h3><div class="week-percent" id="weekPercent">0%</div><div class="bar"><div class="bar-fill" id="weekBar"></div></div><div class="small-muted" id="weekText">Your week is waiting.</div></div>
+<div class="view" style="grid-column:span 2"><h3>02 / ACHIEVEMENTS &amp; MEDALS</h3><div class="medal-summary"><div><div class="small-muted">UNLOCKED MEDALS</div><div class="medal-count" id="medalCount">0 / 10 🏅</div></div><div style="font-size:35px">🏆</div></div><div class="medal-grid" id="medalGrid"></div><div class="next-medal"><div class="next-medal-top"><strong id="nextName">Next achievement</strong><span id="nextPercent">0%</span></div><div class="next-bar"><div class="next-fill" id="nextFill"></div></div><div class="small-muted" id="nextText" style="margin-top:10px">Start your journey!</div></div></div>
+<div class="view"><h3>03 / STREAK CALENDAR</h3><div class="calendar" id="calendar"></div><div class="small-muted" style="margin-top:15px">YOUR LAST 28 DAYS</div></div>
+<div class="view"><h3>04 / TOTAL TIME ELAPSED</h3><div class="digital" id="digital">000:00:00</div><div class="digital-label"><span>TOTAL HOURS</span><span>MINUTES</span><span>SECONDS</span></div><div class="small-muted" style="text-align:center;margin-top:27px">EVERY SECOND SINCE YOUR START</div><div class="small-muted" id="totalDays" style="text-align:center;margin-top:8px">0 total days</div></div>
+</div>
+<div class="section-title">05 / YOUR STATISTICS</div>
+<div class="stats"><div class="stat"><div class="small-muted">CURRENT STREAK</div><strong id="statDays">0 🔥</strong><div class="small-muted">Days completed</div></div><div class="stat"><div class="small-muted">NEXT MILESTONE</div><strong id="statNext">1 🏅</strong><div class="small-muted" id="statNextText">Days to go</div></div></div>
+<div class="settings"><h3>YOUR STARTING POINT</h3><div class="small-muted">Choose the exact date and time your streak started. Everything will be calculated automatically.</div><input type="datetime-local" id="startDate"><button onclick="saveDate()">Save starting point</button><div class="small-muted" id="saveMessage" style="margin-top:12px"></div></div>
+<footer>STREAK. — NO EXCUSES. JUST TIME.</footer>
+</div>
+<script>
+const KEY="streak_start_timestamp";
+const MILESTONES=[
+{days:1,icon:"🥉",name:"First Step"},{days:3,icon:"🥈",name:"Getting Serious"},
+{days:7,icon:"🥇",name:"One Week"},{days:14,icon:"🏅",name:"Two Weeks"},
+{days:21,icon:"🏆",name:"Three Weeks"},{days:30,icon:"💎",name:"One Month"},
+{days:60,icon:"👑",name:"Two Months"},{days:90,icon:"🌟",name:"Legend"},
+{days:180,icon:"🔥",name:"Unstoppable"},{days:365,icon:"🚀",name:"One Year"}];
+const $=id=>document.getElementById(id);
+function getStart(){const value=localStorage.getItem(KEY);return value?Number(value):null}
+function saveDate(){
+ const value=$("startDate").value;if(!value)return;
+ const timestamp=new Date(value).getTime();
+ if(!Number.isFinite(timestamp)||timestamp>Date.now()){
+  $("saveMessage").textContent="Please choose a valid starting point in the past.";return;
+ }
+ localStorage.setItem(KEY,String(timestamp));$("saveMessage").textContent="✓ Your starting point has been saved.";update();
+}
+function createMedals(days){
+ const grid=$("medalGrid");grid.innerHTML="";let unlocked=0;
+ MILESTONES.forEach(m=>{
+  const earned=days>=m.days;if(earned)unlocked++;
+  const item=document.createElement("div");item.className="medal"+(earned?" unlocked":"");
+  const icon=document.createElement("div");icon.className="medal-icon";icon.textContent=m.icon;
+  const number=document.createElement("div");number.className="medal-days";number.textContent=m.days+"d";
+  const name=document.createElement("div");name.className="medal-name";name.textContent=m.name;
+  item.append(icon,number,name);grid.appendChild(item);
+ });
+ $("medalCount").textContent=unlocked+" / 10 🏅";
+ const next=MILESTONES.find(m=>days<m.days);
+ if(next){
+  const index=MILESTONES.indexOf(next),previous=MILESTONES[index-1],lower=previous?previous.days:0;
+  const percent=Math.max(0,Math.min(100,((days-lower)/(next.days-lower))*100));
+  $("nextName").textContent=next.icon+" "+next.name;$("nextPercent").textContent=Math.floor(percent)+"%";
+  $("nextFill").style.width=percent+"%";$("nextText").textContent=(next.days-days)+" days until your next achievement!";
+  $("statNext").textContent=next.days+" 🏅";$("statNextText").textContent=(next.days-days)+" days to go";
+ }else{
+  $("nextName").textContent="🚀 All achievements unlocked!";$("nextPercent").textContent="100%";
+  $("nextFill").style.width="100%";$("nextText").textContent="You've reached the one-year milestone. Incredible!";
+  $("statNext").textContent="365+ 🏆";$("statNextText").textContent="One year completed!";
+ }
+}
+function update(){
+ const start=getStart();
+ if(start===null){
+  $("days").textContent="0";$("digital").textContent="000:00:00";$("startInfo").textContent="Choose your starting point below.";
+  $("weekPercent").textContent="0%";$("weekBar").style.width="0%";$("weekText").textContent="Start your journey!";
+  $("calendar").innerHTML="";$("medalGrid").innerHTML="";$("medalCount").textContent="0 / 10 🏅";
+  $("nextName").textContent="Next achievement";$("nextPercent").textContent="0%";$("nextFill").style.width="0%";
+  $("nextText").textContent="Start your journey!";$("totalDays").textContent="0 total days";$("statDays").textContent="0 🔥";
+  $("statNext").textContent="1 🏅";$("statNextText").textContent="Days to go";return;
+ }
+ const now=Date.now(),elapsed=Math.max(0,now-start),days=Math.floor(elapsed/86400000);
+ $("days").textContent=days;$("statDays").textContent=days+" 🔥";
+ $("startInfo").textContent="Started "+new Date(start).toLocaleString("de-DE");
+ const totalSeconds=Math.floor(elapsed/1000),totalHours=Math.floor(totalSeconds/3600);
+ const minutes=Math.floor((totalSeconds%3600)/60),seconds=totalSeconds%60;
+ $("digital").textContent=String(totalHours).padStart(3,"0")+":"+String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
+ $("totalDays").textContent=(elapsed/86400000).toFixed(2)+" total days elapsed";
+ const currentDay=Math.floor(elapsed/86400000)%7,secondsIntoDay=Math.floor((elapsed%86400000)/1000);
+ const weeklyPercent=((currentDay*86400+secondsIntoDay)/(7*86400))*100;
+ $("weekPercent").textContent=Math.floor(weeklyPercent)+"%";$("weekBar").style.width=weeklyPercent+"%";
+ $("weekText").textContent=currentDay+" of 7 days completed in this cycle";
+ createMedals(days);
+ const calendar=$("calendar");calendar.innerHTML="";const today=new Date();
+ for(let i=27;i>=0;i--){
+  const date=new Date(today);date.setDate(date.getDate()-i);
+  const cell=document.createElement("div");cell.className="cal-day";cell.textContent=date.getDate();
+  const dayStart=new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime();
+  if(dayStart+86400000>start)cell.classList.add("done");
+  calendar.appendChild(cell);
+ }
+}
+const saved=getStart();
+if(saved!==null){const date=new Date(saved);const local=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);$("startDate").value=local}
+update();setInterval(update,1000);
+</script>
+</body>
+</html>
